@@ -2,3 +2,6 @@ Debug/
 Release/
 *.launch
 .settings/
+*.HEIC
+*.MOV
+*.mov
