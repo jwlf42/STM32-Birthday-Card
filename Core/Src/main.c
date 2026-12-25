@@ -196,7 +196,7 @@ int main(void)
         }
 		    break;
 	  case SONG:
-		  if(play_song(happyBirthday, HAPPY_BIRTHDAY_SONG_SIZE, 2, &set))
+		  if(play_song(oTannenbaum, O_TANNENBAUM_SONG_SIZE, 2, &set))
 		  {
 			  state=PICTURE;
 			  set=1;
