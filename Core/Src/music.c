@@ -8,7 +8,6 @@
 #include "music.h"
 #include "led.h"
 
-#define BIRTHDAY_SONG_SIZE 25
 #define PAUSE 55
 #define C4 262
 #define D4 294
@@ -31,7 +30,7 @@ extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim3;
 extern TIM_HandleTypeDef htim4;
 
-note_t happyBirthday[] =
+const note_t happyBirthday[HAPPY_BIRTHDAY_SONG_SIZE] =
 {
     // Happy Birthday to you
     {G4, 300, 0b0001},
@@ -67,6 +66,33 @@ note_t happyBirthday[] =
     {C5, 900, 0b1111}
 };
 
+const note_t oTannenbaum[O_TANNENBAUM_SONG_SIZE] =
+{
+    {G4, 300, 0b0001}, {C5, 300, 0b0010}, {C5, 300, 0b0010},
+    {C5, 600, 0b0010}, {D5, 300, 0b0100}, {E5, 300, 0b1000},
+    {E5, 300, 0b1000}, {E5, 300, 0b1000}, {E5, 300, 0b1000},
+    {F5, 300, 0b0100}, {G5, 600, 0b0001}, {G5, 300, 0b0001},
+    {G5, 300, 0b0001}, {G5, 300, 0b0001}, {G5, 300, 0b0001},
+    {A4, 300, 0b0010}, {B4, 300, 0b0100}, {C5, 300, 0b1000},
+    {C5, 300, 0b1000}, {C5, 300, 0b1000}, {D5, 300, 0b0100},
+    {E5, 600, 0b0010}, {D5, 300, 0b0100}, {C5, 600, 0b1000},
+    {C5, 300, 0b1000}, {A4, 300, 0b0010}, {A4, 300, 0b0010},
+    {B4, 300, 0b0100}, {C5, 600, 0b1111}, {C5, 600, 0b1111}
+};
+
+const note_t jingleBells[JINGLE_BELLS_SONG_SIZE] =
+{
+    {E4, 300, 0b0001}, {E4, 300, 0b0001}, {E4, 600, 0b0001},
+    {E4, 300, 0b0001}, {E4, 300, 0b0001}, {E4, 600, 0b0001},
+    {E4, 300, 0b0001}, {G4, 300, 0b0010}, {C4, 450, 0b0100},
+    {D4, 150, 0b1000}, {E4, 900, 0b1111},
+    {F4, 300, 0b1000}, {F4, 300, 0b1000}, {F4, 300, 0b1000},
+    {F4, 300, 0b1000}, {F4, 300, 0b1000},
+    {E4, 300, 0b0100}, {E4, 300, 0b0100}, {E4, 150, 0b0100},
+    {E4, 150, 0b0100}, {D4, 300, 0b0010}, {D4, 300, 0b0010},
+    {E4, 300, 0b0100}, {D4, 600, 0b0010}, {G4, 600, 0b1111}
+};
+
 void buzzer_set_frequency(uint16_t freq)
 {
 
@@ -87,7 +113,7 @@ void buzzer_set_frequency(uint16_t freq)
 }
 
 
-uint8_t play_happy_birthday(uint8_t reps, uint8_t *reset)
+uint8_t play_song(const note_t *song, uint8_t song_size, uint8_t reps, uint8_t *reset)
 {
 	static uint32_t note_timer=0;
 	static uint8_t count=0, j=0;
@@ -95,12 +121,14 @@ uint8_t play_happy_birthday(uint8_t reps, uint8_t *reset)
 	if(*reset)
 	{
 		count=0;
+		j=0;
+		note_timer=0;
 		*reset=0;
 	}
 
     if(HAL_GetTick()>=note_timer)
     {
-        if(j>=BIRTHDAY_SONG_SIZE)
+        if(j>=song_size)
     	{
     		j=0;
     		count++;
@@ -111,9 +139,9 @@ uint8_t play_happy_birthday(uint8_t reps, uint8_t *reset)
     		return 1;
     	}
 
-    	buzzer_set_frequency(happyBirthday[j].frequency);
-    	song_led(happyBirthday[j].led);
-    	note_timer=HAL_GetTick()+happyBirthday[j].duration+PAUSE;
+        buzzer_set_frequency(song[j].frequency);
+        song_led(song[j].led);
+        note_timer=HAL_GetTick()+song[j].duration+PAUSE;
 
     	j++;
     }
