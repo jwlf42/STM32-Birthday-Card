@@ -63,6 +63,7 @@ typedef enum
 typedef enum
 {
 	CHRISTMAS_PLAY_SONG,
+  CHRISTMAS_SHOW_IMAGE,
 	CHRISTMAS_SHOW_TIME
 }christmas_state_t;
 
@@ -618,11 +619,18 @@ static void HandleChristmasFlow(void)
 	switch(christmas_state)
 	{
 	case CHRISTMAS_PLAY_SONG:
-		if(play_song(jingleBells, JINGLE_BELLS_SONG_SIZE, 2, &christmas_song_reset))
+		if(play_song(weWishYou, WE_WISH_YOU_SONG_SIZE, 2, &christmas_song_reset))
 		{
 			christmas_state=CHRISTMAS_SHOW_TIME;
+			image_reset=1;
 		}
+    show_images(christmas_images, CHRISTMAS_IMAGE_COUNT, &image_reset);
 		break;
+  case CHRISTMAS_SHOW_IMAGE:
+    if(show_images(christmas_images, CHRISTMAS_IMAGE_COUNT, &image_reset))
+    {
+      christmas_state=CHRISTMAS_SHOW_TIME;
+    }
 	case CHRISTMAS_SHOW_TIME:
 		HandleTimeState();
 		led_off();
