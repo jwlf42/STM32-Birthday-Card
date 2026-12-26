@@ -39,7 +39,6 @@ typedef struct{
 
 typedef enum
 {
-    WAITING,
     COUNTDOWN,
     TEXT,
     SONG,
@@ -56,6 +55,7 @@ typedef enum
 
 typedef enum
 {
+	SELECTING_EDITION,
 	BIRTHDAY_EDITION,
 	CHRISTMAS_EDITION
 }card_edition_t;
@@ -91,9 +91,9 @@ TIM_HandleTypeDef htim4;
 
 /* USER CODE BEGIN PV */
 uint8_t set=0;
-state_t state=WAITING;
+state_t state=COUNTDOWN;
 light_mode_t mode=RUN;
-static card_edition_t edition=BIRTHDAY_EDITION;
+static card_edition_t edition=SELECTING_EDITION;
 static christmas_state_t christmas_state=CHRISTMAS_PLAY_SONG;
 volatile zeit_t time;
 static volatile uint8_t button_pressed=0;
@@ -182,13 +182,20 @@ int main(void)
   while (1)
   {
     HandleButtonInput();
-    if(edition == CHRISTMAS_EDITION)
+    switch(edition)
     {
-      HandleChristmasFlow();
-    }
-    else
-    {
-      HandleBirthdayFlow();
+      case SELECTING_EDITION:
+        HandleWaitingState();
+        break;
+      case BIRTHDAY_EDITION:
+        HandleBirthdayFlow();
+        break;
+      case CHRISTMAS_EDITION:
+        HandleChristmasFlow();
+        break;
+      default:
+        edition=SELECTING_EDITION;
+        break;
     }
     /* USER CODE END WHILE */
 
@@ -561,9 +568,6 @@ static void HandleBirthdayFlow(void)
 {
 	switch (state)
 	{
-	case WAITING:
-		HandleWaitingState();
-		break;
 	case COUNTDOWN:
 		heart_pulse();
 		if(countdown(10, &set))
@@ -604,7 +608,7 @@ static void HandleBirthdayFlow(void)
 		led_off();
 		break;
 	default:
-		state=WAITING;
+		state=COUNTDOWN;
 		break;
 	}
 }
@@ -650,7 +654,7 @@ static void HandleButtonInput(void)
 	if(button_pressed)
 	{
 		button_pressed=0;
-		if(edition == BIRTHDAY_EDITION && state == WAITING && !tracking_press)
+		if(edition == SELECTING_EDITION && !tracking_press)
 		{
 			tracking_press=1;
 			tracking_release=0;
@@ -658,7 +662,7 @@ static void HandleButtonInput(void)
 		}
 	}
 
-	if(!tracking_press || edition != BIRTHDAY_EDITION || state != WAITING)
+	if(!tracking_press || edition != SELECTING_EDITION)
 	{
 		tracking_press=0;
 		tracking_release=0;
