@@ -26,6 +26,7 @@
 #define A5 880
 #define B5 988
 #define C6 1047
+#define D6 1175
 
 
 extern I2C_HandleTypeDef hi2c1;
@@ -109,6 +110,16 @@ const note_t weWishYou[WE_WISH_YOU_SONG_SIZE] =
     {A5, 188, 0b0010}, {G5, 375, 0b0001}, {E5, 375, 0b0011},
     {D5, 188, 0b0110}, {D5, 188, 0b1100}, {E5, 375, 0b1000},
     {A5, 375, 0b0100}, {F_SHARP5, 375, 0b0010}, {G5, 1125, 0b1111}
+};
+
+const note_t amazingGrace[AMAZING_GRACE_SONG_SIZE] =
+{
+    {D5, 667, 0b0001}, {G5, 1333, 0b0010}, {B5, 333, 0b0100},
+    {G5, 333, 0b0010}, {B5, 1333, 0b0100}, {A5, 667, 0b1000},
+    {G5, 1333, 0b1111}, {E5, 667, 0b0100}, {D5, 1333, 0b0010},
+    {D5, 667, 0b0001}, {G5, 1333, 0b0010}, {B5, 333, 0b0100},
+    {G5, 333, 0b0010}, {B5, 1333, 0b0100}, {A5, 667, 0b1000},
+    {D6, 2000, 0b1111}
 };
 
 void buzzer_set_frequency(uint16_t freq)
