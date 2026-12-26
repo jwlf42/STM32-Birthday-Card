@@ -621,16 +621,20 @@ static void HandleChristmasFlow(void)
 	case CHRISTMAS_PLAY_SONG:
 		if(play_song(weWishYou, WE_WISH_YOU_SONG_SIZE, 2, &christmas_song_reset))
 		{
-			christmas_state=CHRISTMAS_SHOW_TIME;
+			christmas_state=CHRISTMAS_SHOW_IMAGE;
 			image_reset=1;
+			christmas_song_reset=1;
+			break;
 		}
-    show_images(christmas_images, CHRISTMAS_IMAGE_COUNT, &image_reset);
+		show_images(christmas_images, CHRISTMAS_IMAGE_COUNT, &image_reset);
 		break;
   case CHRISTMAS_SHOW_IMAGE:
-    if(show_images(christmas_images, CHRISTMAS_IMAGE_COUNT, &image_reset))
+    if(play_song(amazingGrace, AMAZING_GRACE_SONG_SIZE, 2, &christmas_song_reset))
     {
       christmas_state=CHRISTMAS_SHOW_TIME;
     }
+    show_images(christmas_images_2, CHRISTMAS_IMAGE_COUNT_2, &image_reset);
+	break;
 	case CHRISTMAS_SHOW_TIME:
 		HandleTimeState();
 		led_off();
