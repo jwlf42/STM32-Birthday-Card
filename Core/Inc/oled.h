@@ -35,13 +35,21 @@ typedef struct{
 	uint32_t delay;
 }oled_screen_t;
 
+typedef struct{
+	const unsigned char *bitmap;
+	uint32_t duration_ms;
+}oled_image_t;
+
+#define BIRTHDAY_IMAGE_COUNT 2U
+
 void ShowTime(RTC_TimeTypeDef sTime);
 uint8_t ShowText(oled_screen_t *liste, uint8_t list_size, uint8_t *reset);
 uint8_t countdown(uint8_t number, uint8_t *reset);
-uint8_t show_image(uint8_t reps, uint8_t *reset);
+uint8_t show_images(const oled_image_t *images, uint8_t image_count, uint8_t *reset);
 
 extern const unsigned char  image_1[];
 extern const unsigned char  image_2[];
+extern const oled_image_t birthday_images[BIRTHDAY_IMAGE_COUNT];
 
 extern oled_line_t screen_1[];
 extern oled_line_t screen_2[];

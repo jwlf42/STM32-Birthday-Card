@@ -54,10 +54,24 @@ typedef enum
 	PULSE
 }light_mode_t;
 
+typedef enum
+{
+	BIRTHDAY_EDITION,
+	CHRISTMAS_EDITION
+}card_edition_t;
+
+typedef enum
+{
+	CHRISTMAS_PLAY_SONG,
+	CHRISTMAS_SHOW_TIME
+}christmas_state_t;
+
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define CHRISTMAS_HOLD_TIME_MS 1000U
+#define BUTTON_RELEASE_DEBOUNCE_MS 30U
 
 /* USER CODE END PD */
 
@@ -79,8 +93,12 @@ TIM_HandleTypeDef htim4;
 uint8_t set=0;
 state_t state=WAITING;
 light_mode_t mode=RUN;
+static card_edition_t edition=BIRTHDAY_EDITION;
+static christmas_state_t christmas_state=CHRISTMAS_PLAY_SONG;
 volatile zeit_t time;
 static volatile uint8_t button_pressed=0;
+static uint8_t image_reset=0;
+static uint8_t christmas_song_reset=1;
 
 // 'SSD_1306', 128x64px
 
@@ -97,6 +115,10 @@ static void MX_RTC_Init(void);
 /* USER CODE BEGIN PFP */
 void Init_Time(zeit_t *t, uint8_t h, uint8_t m);
 static void HandleWaitingState(void);
+static void HandleButtonInput(void);
+static void HandleBirthdayFlow(void);
+static void HandleChristmasFlow(void);
+static void HandleTimeState(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -113,9 +135,6 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
   
-  RTC_TimeTypeDef sTime;
-  RTC_DateTypeDef sDate;
-
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -162,64 +181,15 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    if(button_pressed)
+    HandleButtonInput();
+    if(edition == CHRISTMAS_EDITION)
     {
-      button_pressed=0;
-      if(state == WAITING)
-		  {
-			  state=COUNTDOWN;
-			  set=1;
-		  }
-	  }
-    
-    switch (state)
+      HandleChristmasFlow();
+    }
+    else
     {
-      case WAITING:
-        HandleWaitingState();
-        break;
-      case COUNTDOWN:
-        heart_pulse();
-        if(countdown(10, &set))
-        {
-          buzzer_set_frequency(2000);
-          HAL_Delay(1500);
-          buzzer_set_frequency(0);
-          state=TEXT;
-          set=1;
-        }
-        break;
-      case TEXT:
-        if(ShowText(birthday_screens, 4, &set))
-        {
-          state=SONG;
-          set=1;
-        }
-		    break;
-	  case SONG:
-		  if(play_song(oTannenbaum, O_TANNENBAUM_SONG_SIZE, 2, &set))
-		  {
-			  state=PICTURE;
-			  set=1;
-		  }
-      show_image(2, &set);
-		  break;
-	  case PICTURE:
-		  if(show_image(3, &set))
-		  {
-			  set=1;
-			  state=TIME;
-		  }
-		  heart_pulse();
-		  break;
-	  case TIME:
-      HAL_RTC_GetTime(&hrtc, &sTime, RTC_FORMAT_BIN);
-      HAL_RTC_GetDate(&hrtc, &sDate, RTC_FORMAT_BIN);
-      ShowTime(sTime);
-      led_off();
-      break;
-	  default:
-      state=WAITING;
-	  }
+      HandleBirthdayFlow();
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -584,6 +554,153 @@ static void HandleWaitingState(void)
 			mode=RUN;
 		}
 		break;
+	}
+}
+
+static void HandleBirthdayFlow(void)
+{
+	switch (state)
+	{
+	case WAITING:
+		HandleWaitingState();
+		break;
+	case COUNTDOWN:
+		heart_pulse();
+		if(countdown(10, &set))
+		{
+			buzzer_set_frequency(2000);
+			HAL_Delay(1500);
+			buzzer_set_frequency(0);
+			state=TEXT;
+			set=1;
+		}
+		break;
+	case TEXT:
+		if(ShowText(birthday_screens, 4, &set))
+		{
+			state=SONG;
+			set=1;
+			image_reset=1;
+		}
+		break;
+	case SONG:
+		if(play_song(happyBirthday, HAPPY_BIRTHDAY_SONG_SIZE, 2, &set))
+		{
+			state=PICTURE;
+			set=1;
+			image_reset=1;
+		}
+		show_images(birthday_images, BIRTHDAY_IMAGE_COUNT, &image_reset);
+		break;
+	case PICTURE:
+		if(show_images(birthday_images, BIRTHDAY_IMAGE_COUNT, &image_reset))
+		{
+			state=TIME;
+		}
+		heart_pulse();
+		break;
+	case TIME:
+		HandleTimeState();
+		led_off();
+		break;
+	default:
+		state=WAITING;
+		break;
+	}
+}
+
+static void HandleChristmasFlow(void)
+{
+	switch(christmas_state)
+	{
+	case CHRISTMAS_PLAY_SONG:
+		if(play_song(jingleBells, JINGLE_BELLS_SONG_SIZE, 2, &christmas_song_reset))
+		{
+			christmas_state=CHRISTMAS_SHOW_TIME;
+		}
+		break;
+	case CHRISTMAS_SHOW_TIME:
+		HandleTimeState();
+		led_off();
+		break;
+	default:
+		christmas_state=CHRISTMAS_PLAY_SONG;
+		break;
+	}
+}
+
+static void HandleTimeState(void)
+{
+	RTC_TimeTypeDef sTime;
+	RTC_DateTypeDef sDate;
+
+	HAL_RTC_GetTime(&hrtc, &sTime, RTC_FORMAT_BIN);
+	HAL_RTC_GetDate(&hrtc, &sDate, RTC_FORMAT_BIN);
+	ShowTime(sTime);
+}
+
+static void HandleButtonInput(void)
+{
+	static uint8_t tracking_press=0;
+	static uint8_t tracking_release=0;
+	static uint32_t press_started_at=0;
+	static uint32_t release_started_at=0;
+	uint32_t now=HAL_GetTick();
+
+	if(button_pressed)
+	{
+		button_pressed=0;
+		if(edition == BIRTHDAY_EDITION && state == WAITING && !tracking_press)
+		{
+			tracking_press=1;
+			tracking_release=0;
+			press_started_at=now;
+		}
+	}
+
+	if(!tracking_press || edition != BIRTHDAY_EDITION || state != WAITING)
+	{
+		tracking_press=0;
+		tracking_release=0;
+		return;
+	}
+
+	if(HAL_GPIO_ReadPin(Button_GPIO_Port, Button_Pin) == GPIO_PIN_SET)
+	{
+		if(!tracking_release)
+		{
+			tracking_release=1;
+			release_started_at=now;
+		}
+
+		if((now - release_started_at) >= BUTTON_RELEASE_DEBOUNCE_MS)
+		{
+			if((release_started_at - press_started_at) >= CHRISTMAS_HOLD_TIME_MS)
+			{
+				edition=CHRISTMAS_EDITION;
+				christmas_state=CHRISTMAS_PLAY_SONG;
+				christmas_song_reset=1;
+			}
+			else
+			{
+				edition=BIRTHDAY_EDITION;
+				state=COUNTDOWN;
+				set=1;
+			}
+			tracking_press=0;
+			tracking_release=0;
+		}
+		return;
+	}
+
+	tracking_release=0;
+	if((now - press_started_at) >= CHRISTMAS_HOLD_TIME_MS)
+	{
+		edition=CHRISTMAS_EDITION;
+		christmas_state=CHRISTMAS_PLAY_SONG;
+		christmas_song_reset=1;
+		tracking_press=0;
+		tracking_release=0;
 	}
 }
 
