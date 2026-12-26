@@ -41,7 +41,8 @@ typedef struct{
 }oled_image_t;
 
 #define BIRTHDAY_IMAGE_COUNT 2U
-#define CHRISTMAS_IMAGE_COUNT 2U
+#define CHRISTMAS_IMAGE_COUNT 5U
+#define CHRISTMAS_IMAGE_COUNT_2 3U
 
 void ShowTime(RTC_TimeTypeDef sTime);
 uint8_t ShowText(oled_screen_t *liste, uint8_t list_size, uint8_t *reset);
@@ -54,6 +55,7 @@ extern const unsigned char  Merry_Christmas[];
 extern const unsigned char  Frankfurt[];
 extern const oled_image_t birthday_images[BIRTHDAY_IMAGE_COUNT];
 extern const oled_image_t christmas_images[CHRISTMAS_IMAGE_COUNT];
+extern const oled_image_t christmas_images_2[CHRISTMAS_IMAGE_COUNT_2];
 
 extern oled_line_t screen_1[];
 extern oled_line_t screen_2[];
